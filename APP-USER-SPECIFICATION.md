@@ -24,7 +24,7 @@ The primary setting is a shared tablet at home, including an old Android 4.4 tab
 
 The family has one shared list of children, used in every routine. Each child has a name and a chosen color. The reference supports **1–8 children**. Names must be nonempty, distinct even if capitalization differs, and at most 30 characters long. Surrounding spaces are removed when saving.
 
-Each child keeps the same name and color across all profiles. Colors distinguish the child's column, checkboxes, progress indication, and the parent's child-editing controls. A child can exist without any assigned chores in a particular profile.
+Each child keeps the same name and color across all profiles. Colors distinguish the child's column, checkboxes, progress indication, and the parent's child-editing controls. A child can exist without any assigned chores in a particular profile. Each child also has one celebration style: **Little cheers**, the illustrated animated reward for younger children, or **Did you know?**, a calm text card with an age-appropriate fact.
 
 Two preferences apply everywhere:
 
@@ -259,7 +259,9 @@ The app does not automatically mark chores done when their time ends, and no cel
 
 ### 7.1 Presentation
 
-Celebrations are large, centered overlays that clearly acknowledge the action. The background is softened and blocked from accidental interaction. A large hero picture appears above a short, prominent encouraging message; the child's name identifies whose achievement is being celebrated when applicable. A small prompt explains that tapping closes the celebration.
+Celebrations are large, centered overlays that clearly acknowledge the action. The background is softened and blocked from accidental interaction. The **Little cheers** style has a large hero picture above a short, prominent encouraging message; the child's name identifies whose achievement is being celebrated when applicable. A small prompt explains that tapping closes the celebration.
+
+The **Did you know?** style has no mascot or picture. It shows the child or family completion message and one readable, short science-or-nature fact from a built-in collection of 300 facts, with a gentle background animation of floating question marks. An on-time ordinary completion and an on-time finale use this style when it is assigned to the child. A late completion still uses the shared gentle turtle reminder, regardless of style.
 
 Small but clearly visible illustrated particles fly, float, fall, orbit, or bounce around the card. They are colorful enough to be enjoyable and large enough to recognize on a tablet. The finale is more exuberant than a single-chore celebration. The turtle reminder is gentler, with fewer floating leaf-like particles.
 
@@ -306,7 +308,7 @@ On a late fresh finale, the turtle reminder remains the primary message, with th
 
 ### 7.5 Stable choices during one day
 
-The app remembers a random positive celebration theme, turtle-message variant, and animation arrangement for each child, chore, profile, and local date. Replaying the same kind of acknowledgment uses that day's remembered choice. Reloading preserves it. Other children's boxes and other profiles have independent choices.
+The app remembers a random positive celebration theme, turtle-message variant, animation arrangement, and therefore a fact selection for each child, chore, profile, and local date. Replaying the same kind of acknowledgment uses that day's remembered choice and the same fact. Reloading preserves it. Other children's boxes and other profiles have independent choices.
 
 An earned ordinary positive celebration can be replayed later that day as an ordinary acknowledgment, including after its deadline. A check that completes the profile follows the finale rules. When a repeated completion is still late, a remembered turtle retains its original message variant.
 

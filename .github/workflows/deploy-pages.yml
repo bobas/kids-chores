@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir -p _site/cs
           assets=(
-            index.html style.css app.js routine.js
+            index.html style.css app.js routine.js facts.js
             icon.svg manifest.webmanifest sw.js
             "Evening garden.html"
             LICENSE-TWEMOJI.txt LICENSE-NOSLEEP.txt

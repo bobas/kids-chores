@@ -19,12 +19,14 @@ test('reload strips corrupt timestamps, deleted chores and unknown fields',()=>{
 test('turtle reminders apply only after the deadline, never to early or exactly-on-time finishes',()=>{const c=R.defaults().chores[0];assert.equal(R.isLate(c,1000),false);assert.equal(R.isLate(c,1080),false);assert.equal(R.isLate(c,1124.999),false);assert.equal(R.isLate(c,1125),false);assert.equal(R.isLate(c,1125.001),true);assert.equal(R.isLate(c,1200),true);});
 test('child colors persist through validation, backups and removal of other children',()=>{const c=R.defaults();c.kids[1].color='#12ABEF';const first=R.validate(JSON.parse(JSON.stringify(c)));assert.equal(first.kids[1].color,'#12abef');first.kids.shift();first.chores.forEach(ch=>ch.kidIds=['child-2']);assert.equal(R.validate(first).kids[0].color,'#12abef');});
 test('older routines receive default colors and invalid color values are rejected',()=>{const c=R.defaults();delete c.kids[0].color;assert.equal(R.validate(c).kids[0].color,R.KID_COLORS[0]);for(const color of ['red','#xyzxyz','#123','url(test)',null]){c.kids[0].color=color;assert.throws(()=>R.validate(c),/valid color/);}});
+test('children have Little cheers or Did you know, while older routines receive Little cheers',()=>{const c=R.defaults();assert.ok(c.kids.every(kid=>kid.celebrationType==='cheers'));delete c.kids[0].celebrationType;assert.equal(R.validate(c).kids[0].celebrationType,'cheers');c.kids[0].celebrationType='facts';assert.equal(R.validate(c).kids[0].celebrationType,'facts');c.kids[0].celebrationType='other';assert.throws(()=>R.validate(c),/celebration type/);});
+test('Did you know collection contains 300 short bilingual facts',()=>{assert.equal(R.FACTS.length,300);assert.equal(new Set(R.FACTS.map(f=>f.en)).size,300);assert.ok(R.FACTS.every(f=>typeof f.cs==='string'&&f.cs.length>10&&typeof f.en==='string'&&f.en.length>10));const reward=R.makeCelebration({},()=>.5);assert.equal(R.FACTS[reward.seed%R.FACTS.length],R.FACTS[2147483648%300]);});
 test('checkbox marks stay readable with both light and dark chosen colors',()=>{assert.equal(R.kidTheme('#ffffff').ink,'#17251d');assert.equal(R.kidTheme('#000000').ink,'#ffffff');assert.equal(R.kidTheme('#000000').bg,'#dbdbdb');});
 
 
 test('saved routines and the timeline work without Object.hasOwn or Array.at',()=>{
  const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
- const context=vm.createContext({});
+ const context=vm.createContext({CelebrationFacts:require('./facts.js')});
  vm.runInContext('Object.hasOwn=undefined;Array.prototype.at=undefined;',context);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'routine.js'),'utf8'),context);
  const result=vm.runInContext(`(()=>{

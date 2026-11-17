@@ -1,10 +1,12 @@
 (function(root){
 'use strict';
 const CELEBRATION_COUNT=20,LATE_REMINDER_COUNT=6;
+const FACTS=typeof module!=='undefined'&&module.exports?require('./facts.js'):root.CelebrationFacts;
+if(!Array.isArray(FACTS)||FACTS.length!==300)throw Error('The 300-fact collection is missing.');
 const KID_COLORS=['#688a51','#9471aa','#b9864d','#5c929a','#aa7080','#7b85b2','#a69a4d','#609578'];
 const ICON_CATEGORIES=[{"id":"food","icons":["🍽️","🥣","🥄","🥛","🍎","🍌","🥕","🥪","🍞","🍳"]},{"id":"hygiene","icons":["🪥","🚽","🛁","🚿","🧼","🤲","🧴","🧻","🪮","💧"]},{"id":"health","icons":["💊","🩹","🩺","🌡️","💉","🏥","⚕️","🫀","🫁","😷","🩼","🧘"]},{"id":"clothes","icons":["👕","👖","👗","🧦","👟","🧥","🧤","🧢"]},{"id":"tidying","icons":["🧹","🧺","🪣","🗑️","🧽","🧰","🪴","🏠"]},{"id":"school","icons":["🎒","✏️","📝","📚","📖","📐","🖍️","🎨"]},{"id":"pets","icons":["🐶","🐱","🐹","🐰","🐟","🐢","🐦","🐾"]},{"id":"fun","icons":["🧸","🧩","⚽","🚲","🎵","🎲","🎮","🪁","🎻","🏊"]},{"id":"rest","icons":["🛏️","🌙","⭐","🙏","💤","⏰","🛋️","💛"]}];
 const ICONS=ICON_CATEGORIES.reduce((icons,category)=>icons.concat(category.icons),[]);
-const defaults=()=>({version:2,format:'24',celebrations:true,kids:[{id:'child-1',name:'Child 1',color:KID_COLORS[0]},{id:'child-2',name:'Child 2',color:KID_COLORS[1]}],chores:[
+const defaults=()=>({version:2,format:'24',celebrations:true,kids:[{id:'child-1',name:'Child 1',color:KID_COLORS[0],celebrationType:'cheers'},{id:'child-2',name:'Child 2',color:KID_COLORS[1],celebrationType:'cheers'}],chores:[
 {id:'supper',title:'Supper',icon:'🍽️',start:'18:00',end:'18:45'},
 {id:'pajamas',title:'Pajamas',icon:'🧸',start:'18:50',end:'19:00'},
 {id:'teeth',title:'Teeth',icon:'🪥',start:'19:15',end:'19:30'},
@@ -22,7 +24,7 @@ function validate(input){
  if(!['12','24'].includes(c.format)||typeof c.celebrations!=='boolean')throw Error('Choose a clock style and celebration setting.');
  if(!Array.isArray(c.kids)||c.kids.length<1||c.kids.length>8)throw Error('Add between 1 and 8 children.');
  const seen=new Set();
- const kids=c.kids.map((k,i)=>{if(!k||!validId(k.id)||seen.has(k.id))throw Error('Each child needs a unique ID.');seen.add(k.id);if(typeof k.name!=='string'||!k.name.trim()||k.name.length>30)throw Error('Give each child a name (up to 30 letters).');const color=k.color===undefined?KID_COLORS[i%KID_COLORS.length]:k.color;if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))throw Error(`Choose a valid color for ${k.name}.`);return {id:k.id,name:k.name.trim(),color:color.toLowerCase()};});
+ const kids=c.kids.map((k,i)=>{if(!k||!validId(k.id)||seen.has(k.id))throw Error('Each child needs a unique ID.');seen.add(k.id);if(typeof k.name!=='string'||!k.name.trim()||k.name.length>30)throw Error('Give each child a name (up to 30 letters).');const color=k.color===undefined?KID_COLORS[i%KID_COLORS.length]:k.color,type=k.celebrationType===undefined?'cheers':k.celebrationType;if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))throw Error(`Choose a valid color for ${k.name}.`);if(!['cheers','facts'].includes(type))throw Error(`Choose a valid celebration type for ${k.name}.`);return {id:k.id,name:k.name.trim(),color:color.toLowerCase(),celebrationType:type};});
  if(new Set(kids.map(k=>k.name.toLocaleLowerCase())).size!==kids.length)throw Error('Give each child a different name.');
  if(!Array.isArray(c.chores)||c.chores.length>40)throw Error('Add up to 40 chores.');
  const choreIds=new Set();
@@ -207,6 +209,6 @@ function importState(input,date=new Date()){
  const next=validateState(input,date);for(const id of PROFILE_IDS)next.profiles[id].progress=freshProgress(date);return next;
 }
 
-const api={PROFILE_IDS,PROFILE_NAMES,PROFILE_START,profileConfig,freshState,validateState,editProfile,exportState,importState,CELEBRATION_COUNT,LATE_REMINDER_COUNT,makeCelebration,celebrationFlags,assignCelebration,celebrationRandom,KID_COLORS,kidTheme,ICON_CATEGORIES,ICONS,defaults,minutes,dayKey,timeOfDay,validate,completionKey,freshProgress,cleanProgress,effectiveConfig,shiftRemaining,undoShift,resetShifts,onTime,isLate,choreTimings,status,timeline,position,rangeSector};
+const api={PROFILE_IDS,PROFILE_NAMES,PROFILE_START,profileConfig,freshState,validateState,editProfile,exportState,importState,CELEBRATION_COUNT,LATE_REMINDER_COUNT,FACTS,makeCelebration,celebrationFlags,assignCelebration,celebrationRandom,KID_COLORS,kidTheme,ICON_CATEGORIES,ICONS,defaults,minutes,dayKey,timeOfDay,validate,completionKey,freshProgress,cleanProgress,effectiveConfig,shiftRemaining,undoShift,resetShifts,onTime,isLate,choreTimings,status,timeline,position,rangeSector};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Routine=api;
 })(typeof window!=='undefined'?window:globalThis);

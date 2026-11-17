@@ -36,6 +36,7 @@
 /* Let children read at their own pace; a tap anywhere closes the message. */
 .celebration{pointer-events:auto;cursor:pointer}
 .kid-color-field{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:#516746;flex-shrink:0}.kid-editor-row .kid-color{flex:0 0 auto;width:52px;height:43px;min-height:43px;padding:3px;border:1px solid #b7c8a8;border-radius:8px;cursor:pointer;background:#fffef9}.kid-editor-row .kid-name-input{min-width:0}.child-check:checked:after{color:var(--kid-ink,#ffffff)}
+.kid-celebration-field{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#516746;flex:0 1 200px;min-width:140px}.kid-celebration-field select{min-height:43px;padding:6px 8px;font-size:15px}.celebration.fact button{min-height:0;background:#f8fbf2;border-color:#abc697;gap:18px}.celebration.fact strong{font:700 34px ui-sans-serif,system-ui,sans-serif;color:#3e693d}.celebration.fact #celebration-subtitle{max-width:760px;font-size:25px;line-height:1.42;color:#2f4236}.celebration.fact small{margin-top:3px}.celebration.fact .fact-particle{font-family:ui-rounded,ui-sans-serif,sans-serif;font-weight:800;text-shadow:0 1px 0 #fff8}
 
 /* Firefox 68 has Grid and CSS variables, but no native dialog or inset. */
 dialog:not([open]){display:none}

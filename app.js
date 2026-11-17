@@ -346,12 +346,12 @@ function lockCheckbox(box){
 }
 let celebrationRequest=0;
 function cancelPendingCelebration(){celebrationRequest++;}
-function queueCelebration(choice,childName,key){
+function queueCelebration(choice,childName,key,celebrationType){
  const request=++celebrationRequest,profile=state.activeProfileId,day=progress.day;
  // Give the checked box a rendered frame before constructing the overlay.
  requestAnimationFrame(()=>{if(request!==celebrationRequest)return;requestAnimationFrame(()=>{
   if(request!==celebrationRequest||profile!==state.activeProfileId||day!==progress.day||day!==R.dayKey(new Date())||!progress.done[key]||document.hidden)return;
-  celebrate(choice,childName);
+  celebrate(choice,childName,celebrationType);
  });});
 }
 $('kid-columns').addEventListener('change',event=>{
@@ -368,7 +368,7 @@ $('kid-columns').addEventListener('change',event=>{
  const flags=R.celebrationFlags(todayConfig,progress,kidId,choreId,R.timeOfDay(date));
  const result=R.assignCelebration(config,progress,kidId,choreId,flags,date);
  progress=result.progress;save();refreshCompletionView(kidId,choreId);tick();
- if(config.celebrations)queueCelebration(result.celebration,kid.name,key);else notify(`${kid.name}: done!`);
+ if(config.celebrations)queueCelebration(result.celebration,kid.name,key,kid.celebrationType);else notify(`${kid.name}: done!`);
 });
 $('kid-columns').addEventListener('click',event=>{
  const label=event.target.closest('.check-target');
@@ -386,19 +386,19 @@ const lateReminders=[
  'A little shell-powered speed next time?',
  'Finished! Shall we race the clock next time?'
 ];
-function celebrate(celebration=null,childName='') {
+function celebrate(celebration=null,childName='',celebrationType='cheers') {
  cancelPendingCelebration();
  clearTimeout(toastTimer);$('toast').hidden=true;
- const choice=celebration||R.makeCelebration(),{grand,everyone,late}=choice,index=choice.theme,random=R.celebrationRandom(choice.seed);
+ const choice=celebration||R.makeCelebration(),{grand,everyone,late}=choice,index=choice.theme,random=R.celebrationRandom(choice.seed),factType=celebrationType==='facts'&&!late;
  const daytime=state.activeProfileId!=='evening',theme=celebrationThemes[index].slice();
  if(daytime){if([3,4,17,19].includes(index))theme[2]='Every little step counts.';if(index===19)theme[1]='Another step, all done!';}
  let [icon,title,subtitle,particle,motion]=late?['🐢','','','🍃','float']:grand?['🏆','You did every little step!',daytime?'Great work!':'Big hugs. Sweet dreams. See you tomorrow!','✦','rain']:theme;
- const layer=$('celebration');(nativeDialog&&settings.open ? settings : document.body).append(layer);layer.classList.toggle('grand',grand);layer.classList.toggle('late',late);layer.dataset.motion=motion;
- $('celebration-icon').innerHTML=iconMarkup(icon);
+ const layer=$('celebration');(nativeDialog&&settings.open ? settings : document.body).append(layer);layer.classList.toggle('grand',grand);layer.classList.toggle('late',late);layer.classList.toggle('fact',factType);layer.dataset.motion=factType?'float':motion;
+ $('celebration-icon').innerHTML=factType?'':iconMarkup(icon);
  const reminder=late?lateReminders[choice.reminder]:'';
- $('celebration-title').textContent=late?reminder:everyone?'Everyone: all done!':grand&&childName?`${childName}: all done!`:title;
- $('celebration-subtitle').textContent=late?(everyone?'Everyone: all done!':grand?`${childName}: all done!`:`${childName}, you finished!`):childName&&!grand?childName:'';
- layer.querySelector('.celebration-particles').innerHTML=Array.from({length:late?8:grand?64:30},(_,i)=>{const a=(i/(late?8:grand?64:30))*Math.PI*2,d=120+random()*300,colors=['#d8b35b','#a0b67e','#b19bc5','#d59678','#7ca6a1'];return `<span class="particle" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${180+random()*540}deg;--size:${24+random()*30}px;--color:${colors[i%colors.length]};--duration:${1.5+random()*1.3}s;--delay:${random()*.4}s">${iconMarkup(particle)}</span>`;}).join('');
+ $('celebration-title').textContent=factType?(everyone?'Everyone: all done!':grand?`${childName}: all done!`:`${childName}: done!`):late?reminder:everyone?'Everyone: all done!':grand&&childName?`${childName}: all done!`:title;
+ $('celebration-subtitle').textContent=factType?`Did you know… ${R.FACTS[choice.seed%R.FACTS.length].en}`:late?(everyone?'Everyone: all done!':grand?`${childName}: all done!`:`${childName}, you finished!`):childName&&!grand?childName:'';
+ layer.querySelector('.celebration-particles').innerHTML=factType?Array.from({length:24},(_,i)=>{const a=(i/24)*Math.PI*2,d=160+random()*340;return `<span class="particle fact-particle" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${180+random()*540}deg;--size:${26+random()*34}px;--color:${['#6e9b64','#a58cc0','#d59b68','#6c9ea1'][i%4]};--duration:${1.8+random()*1.5}s;--delay:${random()*.45}s">?</span>`;}).join(''):Array.from({length:late?8:grand?64:30},(_,i)=>{const a=(i/(late?8:grand?64:30))*Math.PI*2,d=120+random()*300,colors=['#d8b35b','#a0b67e','#b19bc5','#d59678','#7ca6a1'];return `<span class="particle" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${180+random()*540}deg;--size:${24+random()*30}px;--color:${colors[i%colors.length]};--duration:${1.5+random()*1.3}s;--delay:${random()*.4}s">${iconMarkup(particle)}</span>`;}).join('');
  layer.hidden=false;
  celebrationDismissAfter=performance.now()+TAP_GUARD_MS;
 }
@@ -411,12 +411,12 @@ $('celebration').addEventListener('click',dismissCelebrationFromInput);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('celebration').hidden){event.preventDefault();dismissCelebrationFromInput();}});
 function kidRow(kid,index){
  const row=document.createElement('div');row.className='kid-editor-row';row.dataset.id=kid.id;row.style.cssText=kidStyle(kid,index);
- row.innerHTML=`<input class="kid-name-input" maxlength="30" value="${escape(kid.name)}" placeholder="Child’s name" aria-label="Child name" required><label class="kid-color-field"><span>Color</span><input class="kid-color" type="color" value="${escape(kid.color||R.KID_COLORS[index%R.KID_COLORS.length])}" aria-label="Child color" title="Choose this child’s color"></label><button type="button" class="delete-kid" aria-label="Remove child">${uiIcon('close')}</button>`;
+ row.innerHTML=`<input class="kid-name-input" maxlength="30" value="${escape(kid.name)}" placeholder="Child’s name" aria-label="Child name" required><label class="kid-color-field"><span>Color</span><input class="kid-color" type="color" value="${escape(kid.color||R.KID_COLORS[index%R.KID_COLORS.length])}" aria-label="Child color" title="Choose this child’s color"></label><label class="kid-celebration-field"><span>Celebration</span><select class="kid-celebration" aria-label="Celebration type"><option value="cheers"${(kid.celebrationType||'cheers')==='cheers'?' selected':''}>Little cheers</option><option value="facts"${kid.celebrationType==='facts'?' selected':''}>Did you know?</option></select></label><button type="button" class="delete-kid" aria-label="Remove child">${uiIcon('close')}</button>`;
  row.querySelector('.kid-name-input').addEventListener('input',refreshAssignments);
  row.querySelector('.kid-color').addEventListener('input',event=>{row.style.cssText=kidStyle({color:event.target.value});});
  row.querySelector('.delete-kid').addEventListener('click',()=>{row.remove();refreshAssignments();$('add-kid').disabled=$('kids-editor').children.length>=8;});return row;
 }
-function currentKids(){return [...$('kids-editor').children].map(row=>({id:row.dataset.id,name:row.querySelector('.kid-name-input').value,color:row.querySelector('.kid-color').value}));}
+function currentKids(){return [...$('kids-editor').children].map(row=>({id:row.dataset.id,name:row.querySelector('.kid-name-input').value,color:row.querySelector('.kid-color').value,celebrationType:row.querySelector('.kid-celebration').value}));}
 function assignmentMarkup(ids){return '<legend>Children</legend>'+currentKids().map(k=>`<label class="assignment"><input type="checkbox" value="${escape(k.id)}"${ids.includes(k.id)?' checked':''}><span>${escape(k.name)||'Child'}</span></label>`).join('');}
 function refreshAssignments(){for(const field of document.querySelectorAll('.assignments')){const checked=[...field.querySelectorAll('input:checked')].map(i=>i.value);field.innerHTML=assignmentMarkup(checked);}}
 function editorRow(chore){const row=document.createElement('div');row.className='editor-row';row.dataset.id=chore.id;row.innerHTML=`<div class="edit-main"><div class="icon-field"><span>Icon</span><button type="button" class="edit-icon icon-picker" value="${escape(chore.icon)}" aria-label="Choose icon: ${escape(ICON_LABELS[chore.icon])}" aria-haspopup="dialog" aria-controls="icon-dialog">${iconMarkup(chore.icon)}${uiIcon('caret')}</button></div><label>Chore<input class="edit-title" maxlength="60" required value="${escape(chore.title)}" placeholder="Story" aria-label="Chore name"></label><label>From<input class="edit-start" type="time" required value="${escape(chore.start)}" aria-label="Start time"></label><label>To<input class="edit-end" type="time" required value="${escape(chore.end)}" aria-label="End time"></label><button type="button" class="delete-chore" aria-label="Remove chore">${uiIcon('close')}</button></div><fieldset class="assignments">${assignmentMarkup(chore.kidIds)}</fieldset>`;row.querySelector('.edit-icon').addEventListener('click',event=>openIconPicker(event.currentTarget));row.querySelector('.delete-chore').addEventListener('click',()=>{row.remove();updateAddButton();});return row;}
@@ -522,7 +522,7 @@ for(const dialog of [settings,shiftDialog,iconDialog,profileDialog,choresDialog]
 }
 $('discard-settings').addEventListener('click',()=>{dismissCelebration();closeSettings();});
 $('settings-form').addEventListener('submit',event=>event.preventDefault());
-$('add-kid').addEventListener('click',()=>{const child={id:id('child'),name:'',color:R.KID_COLORS[$('kids-editor').children.length%R.KID_COLORS.length]};$('kids-editor').append(kidRow(child,$('kids-editor').children.length));refreshAssignments();$('add-kid').disabled=$('kids-editor').children.length>=8;$('kids-editor').lastChild.querySelector('.kid-name-input').focus();});
+$('add-kid').addEventListener('click',()=>{const child={id:id('child'),name:'',color:R.KID_COLORS[$('kids-editor').children.length%R.KID_COLORS.length],celebrationType:'cheers'};$('kids-editor').append(kidRow(child,$('kids-editor').children.length));refreshAssignments();$('add-kid').disabled=$('kids-editor').children.length>=8;$('kids-editor').lastChild.querySelector('.kid-name-input').focus();});
 $('add-chore').addEventListener('click',()=>{const rows=[...$('chore-editor').children],last=rows.length?rows[rows.length-1].querySelector('.edit-end').value:timeString(R.PROFILE_START[state.activeProfileId]);let start=R.minutes(last);if(!Number.isFinite(start)||start>=1439)start=R.PROFILE_START[state.activeProfileId];const row=editorRow({id:id('chore'),title:'',icon:'⭐',start:timeString(start),end:timeString(Math.min(start+15,1439)),kidIds:currentKids().map(k=>k.id)});$('chore-editor').append(row);updateAddButton();row.querySelector('.edit-title').focus();});
 $('preview-celebration').addEventListener('click',()=>celebrate());
 $('export-settings').addEventListener('click',()=>{try{const value=R.exportState(R.editProfile(importDraft||state,readEditor())),url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='daily-profiles.json';a.hidden=true;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},1000);}catch(error){settingsError(error);}});
