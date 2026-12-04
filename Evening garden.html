@@ -710,7 +710,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Rout
 <script>
 (()=>{
 'use strict';
-const R=window.Routine,$=id=>document.getElementById(id),KEY='evening-garden-v1';
+const R=window.Routine,$=id=>document.getElementById(id),KEY='evening-garden-v1',FULLSCREEN_INTENT_KEY='evening-garden-fullscreen-intent-v1';
 let state=R.freshState(),blockedStorage=false,importDraft=null,config=R.profileConfig(state),progress=state.profiles[state.activeProfileId].progress,renderStamp='',toastTimer,layout;
 let todayConfig=config;
 // Twemoji 15.1.0 graphics: Copyright Twitter, Inc. and other contributors.
@@ -1326,25 +1326,52 @@ function syncFullscreenAwake(){
  $('fullscreen').setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Enter full screen');
  if(document.fullscreenElement)screenAwake.enable();else screenAwake.disable();
 }
+let fullscreenWanted=false,fullscreenRestorePending=null,fullscreenRestoreTimer=0;
+try{fullscreenWanted=localStorage.getItem(FULLSCREEN_INTENT_KEY)==='true';}catch(error){/* Fullscreen can still be used without persistent storage. */}
+function rememberFullscreenWanted(value){
+ fullscreenWanted=!!value;
+ try{localStorage.setItem(FULLSCREEN_INTENT_KEY,String(fullscreenWanted));}catch(error){/* The visible state remains useful for this visit. */}
+}
+function restoreRememberedFullscreen(){
+ if(!fullscreenWanted||document.hidden||document.fullscreenElement||!document.documentElement.requestFullscreen)return Promise.resolve(false);
+ if(fullscreenRestorePending)return fullscreenRestorePending;
+ let request;
+ try{request=document.documentElement.requestFullscreen();}catch(error){return Promise.resolve(false);}
+ const pending=Promise.resolve(request).then(()=>!!document.fullscreenElement,()=>false);
+ fullscreenRestorePending=pending;
+ pending.then(()=>{if(fullscreenRestorePending===pending)fullscreenRestorePending=null;syncFullscreenAwake();});
+ return pending;
+}
+function scheduleFullscreenRestore(delay=0){
+ if(!fullscreenWanted||document.hidden||document.fullscreenElement||fullscreenRestoreTimer)return;
+ fullscreenRestoreTimer=setTimeout(()=>{fullscreenRestoreTimer=0;restoreRememberedFullscreen();},delay);
+}
 $('fullscreen').addEventListener('click',async()=>{
  try{
-  if(document.fullscreenElement){screenAwake.disable();await document.exitFullscreen();}
+  if(document.fullscreenElement){rememberFullscreenWanted(false);screenAwake.disable();await document.exitFullscreen();}
   else if(document.documentElement.requestFullscreen){
    // Start media in the tap handler, before fullscreen consumes user activation.
+   rememberFullscreenWanted(true);
    screenAwake.enable();
-   try{await document.documentElement.requestFullscreen();}catch(error){screenAwake.disable();throw error;}
+   if(!await restoreRememberedFullscreen()){screenAwake.disable();throw Error('Fullscreen refused.');}
   }else notify('Full screen unavailable.');
  }catch(error){notify('Full screen unavailable.');}
 });
-document.addEventListener('fullscreenchange',syncFullscreenAwake);
-document.addEventListener('click',()=>{if(document.fullscreenElement&&$('fullscreen').dataset.awake==='failed')screenAwake.enable();});
+document.addEventListener('fullscreenchange',()=>{syncFullscreenAwake();scheduleFullscreenRestore(150);});
+document.addEventListener('click',()=>{if(document.fullscreenElement&&$('fullscreen').dataset.awake==='failed')screenAwake.enable();scheduleFullscreenRestore();});
+// A touch that becomes a scroll often does not end in a click.  Try while the
+// gesture still counts as user activation, then retry from the scroll itself.
+document.addEventListener('touchstart',()=>restoreRememberedFullscreen(),true);
+window.addEventListener('scroll',()=>restoreRememberedFullscreen(),true);
 window.addEventListener('pagehide',()=>{cancelPendingCelebration();screenAwake.disable();});
-window.addEventListener('pageshow',syncFullscreenAwake);
+window.addEventListener('pageshow',()=>{syncFullscreenAwake();scheduleFullscreenRestore(150);});
+window.addEventListener('focus',()=>scheduleFullscreenRestore(150));
+window.addEventListener('resize',()=>scheduleFullscreenRestore(150));
 
 window.addEventListener('storage',event=>{if(event.key===KEY||event.key===null){dismissCelebration();if(iconDialog.open)closeIconPicker();if(choresDialog.open)closeChores();if(settings.open)closeSettings();if(shiftDialog.open)closeShift();if(profileDialog.open)closeProfile();load();tick(true);notify('Data changed in another tab. Unsaved editors have been closed.');}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPendingCelebration();else tick(true);syncFullscreenAwake();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPendingCelebration();else{tick(true);scheduleFullscreenRestore(150);}syncFullscreenAwake();});
 for(const placeholder of document.querySelectorAll('[data-ui-icon]'))placeholder.innerHTML=uiIcon(placeholder.dataset.uiIcon);
-load();tick(true);$('startup-warning').hidden=true;requestAnimationFrame(jumpNow);setInterval(tick,1000);
+load();tick(true);$('startup-warning').hidden=true;requestAnimationFrame(jumpNow);scheduleFullscreenRestore(150);setInterval(tick,1000);setInterval(()=>scheduleFullscreenRestore(),5000);
 if('serviceWorker'in navigator&&location.protocol!=='file:'&&!document.documentElement.dataset.standalone)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 

@@ -492,13 +492,15 @@ A malformed file, unsupported older format, missing required profile, invalid ch
 
 ## 13. Fullscreen and keeping the display awake
 
-The Fullscreen button enters fullscreen when supported; pressing it again exits. The schedule, profile menu, editors, icon picker, and celebrations remain usable in fullscreen.
+The Fullscreen button enters fullscreen when supported; pressing it again exits. The schedule, profile menu, editors, icon picker, and celebrations remain usable in fullscreen. The parent’s latest explicit Fullscreen on/off choice is remembered locally, independently of the daily routine data.
+
+If the remembered choice is on but fullscreen is lost—for example after the person manually wakes the device—the app attempts to restore it when the page becomes visible or focused, when the viewport changes, after a short retry, and at least every five seconds while visible. A tap, touch gesture, or scroll is also a retry opportunity. Browsers may reject a fullscreen request that is not connected to a user action; such a rejection must be silent and must not clear the remembered choice. The next allowed retry, especially the next touch or tap, should restore fullscreen. An explicit press of the Fullscreen button to exit clears the remembered choice and stops retries.
 
 While fullscreen is active and the page is visible, the app attempts to prevent automatic screen sleep. An active indication on the Fullscreen button uses a green border. Exiting fullscreen or hiding/leaving the page stops that attempt; returning to a still-fullscreen page tries to resume it.
 
 If the browser refuses fullscreen, show a brief understandable message and leave the normal interface usable. If keeping the display awake fails or is interrupted, indicate that the screen may turn off, using a warning and changed button state. Tapping the page provides a retry opportunity. Do not falsely indicate active protection after it has stopped.
 
-The keep-awake experience is silent and shows no distracting media. It does not override a person deliberately locking the device. Actual prevention of sleep must be checked on the target tablet; desktop testing alone does not prove the physical device will stay awake.
+The keep-awake experience is silent and shows no distracting media. A manual device lock still locks the device, but after it is woken the remembered fullscreen preference is restored as described above. Actual prevention of sleep must be checked on the target tablet; desktop testing alone does not prove the physical device will stay awake.
 
 ## 14. Dialogs, accessibility, localization, and offline use
 

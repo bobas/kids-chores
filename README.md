@@ -90,11 +90,11 @@ The revised app has 47 automated tests for child-specific progress, assignment c
 
 ## Keep the screen awake in fullscreen
 
-The fullscreen button also enables keep-awake. Leaving fullscreen or hiding the page releases it; returning to a still-fullscreen page tries to reacquire it. A green button border indicates active keep-awake. If the browser refuses or interrupts it, a message appears and the next tap on the page retries.
+The fullscreen button also enables keep-awake. Its latest on/off choice is saved in the browser. If manually waking the device causes fullscreen to end, the app attempts to restore it when the page returns, resizes, every five seconds, and after the next tap, touch, or scroll. A green button border indicates active keep-awake. A browser may refuse fullscreen without user activation, so the saved choice remains and the next interaction retries. Exiting with the fullscreen button stops automatic retries.
 
 Supporting browsers use the Screen Wake Lock API. Firefox 68 and local HTTP access use bundled silent video adapted from [NoSleep.js 0.12.0](https://github.com/richtr/NoSleep.js/tree/07fcee254724ab1b79076fbc22f3dd447649a2eb). The video needs no network requests and is included in the standalone HTML. The samples and fallback technique are MIT licensed (Rich Tibbett); the license is in `LICENSE-NOSLEEP.txt` and the embedded app source.
 
-Actual screen-sleep prevention also depends on the browser, operating system, and power-saving settings. On the tablet, check that fullscreen keeps the display on beyond its normal timeout and that exiting allows it to sleep normally again. Manually locking the device still locks the screen.
+Actual screen-sleep prevention also depends on the browser, operating system, and power-saving settings. On the tablet, check that fullscreen keeps the display on beyond its normal timeout and that exiting allows it to sleep normally again. A manual lock still locks the device; after waking, the app attempts to restore fullscreen according to the saved choice.
 
 ## Shift today’s times
 
