@@ -6,7 +6,7 @@ if(!Array.isArray(FACTS)||FACTS.length!==300)throw Error('The 300-fact collectio
 const KID_COLORS=['#688a51','#9471aa','#b9864d','#5c929a','#aa7080','#7b85b2','#a69a4d','#609578'];
 const ICON_CATEGORIES=[{"id":"food","icons":["🍽️","🥣","🥄","🥛","🍎","🍌","🥕","🥪","🍞","🍳"]},{"id":"hygiene","icons":["🪥","🚽","🛁","🚿","🧼","🤲","🧴","🧻","🪮","💧"]},{"id":"health","icons":["💊","🩹","🩺","🌡️","💉","🏥","⚕️","🫀","🫁","😷","🩼","🧘"]},{"id":"clothes","icons":["👕","👖","👗","🧦","👟","🧥","🧤","🧢"]},{"id":"tidying","icons":["🧹","🧺","🪣","🗑️","🧽","🧰","🪴","🏠"]},{"id":"school","icons":["🎒","✏️","📝","📚","📖","📐","🖍️","🎨"]},{"id":"pets","icons":["🐶","🐱","🐹","🐰","🐟","🐢","🐦","🐾"]},{"id":"fun","icons":["🧸","🧩","⚽","🚲","🎵","🎲","🎮","🪁","🎻","🏊"]},{"id":"rest","icons":["🛏️","🌙","⭐","🙏","💤","⏰","🛋️","💛"]}];
 const ICONS=ICON_CATEGORIES.reduce((icons,category)=>icons.concat(category.icons),[]);
-const defaults=()=>({version:2,format:'24',celebrations:true,kids:[{id:'child-1',name:'Child 1',color:KID_COLORS[0],celebrationType:'cheers'},{id:'child-2',name:'Child 2',color:KID_COLORS[1],celebrationType:'cheers'}],chores:[
+const defaults=()=>({version:2,format:'24',kids:[{id:'child-1',name:'Child 1',color:KID_COLORS[0],celebrationType:'cheers'},{id:'child-2',name:'Child 2',color:KID_COLORS[1],celebrationType:'cheers'}],chores:[
 {id:'supper',title:'Supper',icon:'🍽️',start:'18:00',end:'18:45'},
 {id:'pajamas',title:'Pajamas',icon:'🧸',start:'18:50',end:'19:00'},
 {id:'teeth',title:'Teeth',icon:'🪥',start:'19:15',end:'19:30'},
@@ -21,10 +21,10 @@ function validId(id){return typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(
 function validate(input){
  const c=input;
  if(!c||typeof c!=='object'||c.version!==2)throw Error('Choose a valid routine file.');
- if(!['12','24'].includes(c.format)||typeof c.celebrations!=='boolean')throw Error('Choose a clock style and celebration setting.');
+ if(!['12','24'].includes(c.format))throw Error('Choose a clock style.');
  if(!Array.isArray(c.kids)||c.kids.length<1||c.kids.length>8)throw Error('Add between 1 and 8 children.');
  const seen=new Set();
- const kids=c.kids.map((k,i)=>{if(!k||!validId(k.id)||seen.has(k.id))throw Error('Each child needs a unique ID.');seen.add(k.id);if(typeof k.name!=='string'||!k.name.trim()||k.name.length>30)throw Error('Give each child a name (up to 30 letters).');const color=k.color===undefined?KID_COLORS[i%KID_COLORS.length]:k.color,type=k.celebrationType===undefined?'cheers':k.celebrationType;if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))throw Error(`Choose a valid color for ${k.name}.`);if(!['cheers','facts'].includes(type))throw Error(`Choose a valid celebration type for ${k.name}.`);return {id:k.id,name:k.name.trim(),color:color.toLowerCase(),celebrationType:type};});
+ const kids=c.kids.map((k,i)=>{if(!k||!validId(k.id)||seen.has(k.id))throw Error('Each child needs a unique ID.');seen.add(k.id);if(typeof k.name!=='string'||!k.name.trim()||k.name.length>30)throw Error('Give each child a name (up to 30 letters).');const color=k.color===undefined?KID_COLORS[i%KID_COLORS.length]:k.color,type=c.celebrations===false?'none':k.celebrationType===undefined?'cheers':k.celebrationType;if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))throw Error(`Choose a valid color for ${k.name}.`);if(!['cheers','facts','none'].includes(type))throw Error(`Choose a valid celebration type for ${k.name}.`);return {id:k.id,name:k.name.trim(),color:color.toLowerCase(),celebrationType:type};});
  if(new Set(kids.map(k=>k.name.toLocaleLowerCase())).size!==kids.length)throw Error('Give each child a different name.');
  if(!Array.isArray(c.chores)||c.chores.length>40)throw Error('Add up to 40 chores.');
  const choreIds=new Set();
@@ -38,7 +38,7 @@ function validate(input){
  return {id:chore.id,title:chore.title.trim(),icon:chore.icon,start:chore.start,end:chore.end,kidIds:[...chore.kidIds]};
  }).sort((a,b)=>minutes(a.start)-minutes(b.start));
  for(const kid of kids){const assigned=chores.filter(c=>c.kidIds.includes(kid.id));for(let i=1;i<assigned.length;i++)if(minutes(assigned[i].start)<minutes(assigned[i-1].end))throw Error(`“${assigned[i-1].title}” and “${assigned[i].title}” overlap for ${kid.name}.`);}
- return {version:2,format:c.format,celebrations:c.celebrations,kids,chores};
+ return {version:2,format:c.format,kids,chores};
 }
 function completionKey(kidId,choreId){return `${kidId}:${choreId}`;}
 function freshProgress(date){return {day:dayKey(date),done:Object.create(null)};}
@@ -179,12 +179,12 @@ function kidTheme(color){
 const PROFILE_IDS=['morning','forenoon','noon','afternoon','evening'];
 const PROFILE_NAMES={morning:'Morning',forenoon:'Forenoon',noon:'Noon',afternoon:'Afternoon',evening:'Evening'};
 const PROFILE_START={morning:420,forenoon:540,noon:720,afternoon:900,evening:1080};
-function profileConfig(state,id=state.activeProfileId){return {version:2,kids:state.kids,format:state.format,celebrations:state.celebrations,chores:state.profiles[id].chores};}
+function profileConfig(state,id=state.activeProfileId){return {version:2,kids:state.kids,format:state.format,chores:state.profiles[id].chores};}
 function freshState(date=new Date()){
  const c=defaults(),profiles=Object.create(null);
  for(const id of PROFILE_IDS)profiles[id]={chores:[],progress:freshProgress(date)};
  profiles.evening.chores=c.chores;
- return {version:3,kids:c.kids,format:c.format,celebrations:c.celebrations,activeProfileId:'evening',profiles};
+ return {version:3,kids:c.kids,format:c.format,activeProfileId:'evening',profiles};
 }
 function validateState(input,date=new Date()){
  if(!input||input.version!==3||!input.profiles||!PROFILE_IDS.includes(input.activeProfileId))throw Error('Choose a five-profile backup in the new format.');
@@ -194,11 +194,11 @@ function validateState(input,date=new Date()){
   try{const c=validate({version:2,kids:input.kids,format:input.format,celebrations:input.celebrations,chores:entry.chores});shared=c;profiles[id]={chores:c.chores,progress:cleanProgress(entry.progress,c,date)};}
   catch(error){throw Error(PROFILE_NAMES[id]+': '+error.message);}
  }
- return {version:3,kids:shared.kids,format:shared.format,celebrations:shared.celebrations,activeProfileId:input.activeProfileId,profiles};
+ return {version:3,kids:shared.kids,format:shared.format,activeProfileId:input.activeProfileId,profiles};
 }
 function editProfile(state,config,date=new Date()){
  const next=JSON.parse(JSON.stringify(state)),ids=config.kids.map(k=>k.id);
- next.kids=config.kids;next.format=config.format;next.celebrations=config.celebrations;
+ next.kids=config.kids;next.format=config.format;
  for(const id of PROFILE_IDS)next.profiles[id].chores=id===state.activeProfileId?config.chores:next.profiles[id].chores.map(ch=>({...ch,kidIds:ch.kidIds.filter(k=>ids.includes(k))}));
  return validateState(next,date);
 }

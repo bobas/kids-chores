@@ -176,7 +176,7 @@ function kidStyle(kid,index=0){const t=R.kidTheme(kid.color||R.KID_COLORS[index%
 function notify(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2200);}
 function selectState(){cancelPendingCelebration();rowHeightCache.clear();config=R.profileConfig(state);progress=state.profiles[state.activeProfileId].progress;todayConfig=R.effectiveConfig(config,progress);renderStamp='';}
 function save(){
- state.profiles[state.activeProfileId]={chores:config.chores,progress};state.kids=config.kids;state.format=config.format;state.celebrations=config.celebrations;
+ state.profiles[state.activeProfileId]={chores:config.chores,progress};state.kids=config.kids;state.format=config.format;
  if(blockedStorage)return;
  try{localStorage.setItem(KEY,JSON.stringify(state));$('storage-warning').hidden=true;}catch{$('storage-warning').hidden=false;}
 }
@@ -368,7 +368,7 @@ $('kid-columns').addEventListener('change',event=>{
  const flags=R.celebrationFlags(todayConfig,progress,kidId,choreId,R.timeOfDay(date));
  const result=R.assignCelebration(config,progress,kidId,choreId,flags,date);
  progress=result.progress;save();refreshCompletionView(kidId,choreId);tick();
- if(config.celebrations)queueCelebration(result.celebration,kid.name,key,kid.celebrationType);else notify(`${kid.name}: done!`);
+ if(kid.celebrationType==='none')notify(`${kid.name}: done!`);else queueCelebration(result.celebration,kid.name,key,kid.celebrationType);
 });
 $('kid-columns').addEventListener('click',event=>{
  const label=event.target.closest('.check-target');
@@ -411,7 +411,7 @@ $('celebration').addEventListener('click',dismissCelebrationFromInput);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('celebration').hidden){event.preventDefault();dismissCelebrationFromInput();}});
 function kidRow(kid,index){
  const row=document.createElement('div');row.className='kid-editor-row';row.dataset.id=kid.id;row.style.cssText=kidStyle(kid,index);
- row.innerHTML=`<input class="kid-name-input" maxlength="30" value="${escape(kid.name)}" placeholder="Child’s name" aria-label="Child name" required><label class="kid-color-field"><span>Color</span><input class="kid-color" type="color" value="${escape(kid.color||R.KID_COLORS[index%R.KID_COLORS.length])}" aria-label="Child color" title="Choose this child’s color"></label><label class="kid-celebration-field"><span>Celebration</span><select class="kid-celebration" aria-label="Celebration type"><option value="cheers"${(kid.celebrationType||'cheers')==='cheers'?' selected':''}>Little cheers</option><option value="facts"${kid.celebrationType==='facts'?' selected':''}>Did you know?</option></select></label><button type="button" class="delete-kid" aria-label="Remove child">${uiIcon('close')}</button>`;
+ row.innerHTML=`<input class="kid-name-input" maxlength="30" value="${escape(kid.name)}" placeholder="Child’s name" aria-label="Child name" required><label class="kid-color-field"><span>Color</span><input class="kid-color" type="color" value="${escape(kid.color||R.KID_COLORS[index%R.KID_COLORS.length])}" aria-label="Child color" title="Choose this child’s color"></label><label class="kid-celebration-field"><span>Celebration</span><select class="kid-celebration" aria-label="Celebration type"><option value="cheers"${(kid.celebrationType||'cheers')==='cheers'?' selected':''}>Little cheers</option><option value="facts"${kid.celebrationType==='facts'?' selected':''}>Did you know?</option><option value="none"${kid.celebrationType==='none'?' selected':''}>None</option></select></label><button type="button" class="delete-kid" aria-label="Remove child">${uiIcon('close')}</button>`;
  row.querySelector('.kid-name-input').addEventListener('input',refreshAssignments);
  row.querySelector('.kid-color').addEventListener('input',event=>{row.style.cssText=kidStyle({color:event.target.value});});
  row.querySelector('.delete-kid').addEventListener('click',()=>{row.remove();refreshAssignments();$('add-kid').disabled=$('kids-editor').children.length>=8;});return row;
@@ -452,10 +452,10 @@ $('icon-choices').addEventListener('click',event=>{
 });
 $('icon-picker-cancel').addEventListener('click',closeIconPicker);
 function updateAddButton(){$('add-chore').disabled=$('chore-editor').children.length>=40;}
-function populateEditor(value){$('clock-format').value=value.format;$('celebrations-enabled').checked=value.celebrations;replaceChildren($('kids-editor'),value.kids.map(kidRow));$('add-kid').disabled=value.kids.length>=8;replaceChildren($('chore-editor'),value.chores.map(editorRow));$('settings-error').hidden=true;updateAddButton();}
+function populateEditor(value){$('clock-format').value=value.format;replaceChildren($('kids-editor'),value.kids.map(kidRow));$('add-kid').disabled=value.kids.length>=8;replaceChildren($('chore-editor'),value.chores.map(editorRow));$('settings-error').hidden=true;updateAddButton();}
 function readEditor(){
  const editingChores=choresDialog.open,base=R.profileConfig(importDraft||state);
- return R.validate({version:2,format:editingChores?config.format:$('clock-format').value,celebrations:editingChores?config.celebrations:$('celebrations-enabled').checked,kids:editingChores?config.kids:currentKids(),chores:editingChores?[...$('chore-editor').children].map(row=>({id:row.dataset.id,title:row.querySelector('.edit-title').value,icon:row.querySelector('.edit-icon').value,start:row.querySelector('.edit-start').value,end:row.querySelector('.edit-end').value,kidIds:[...row.querySelectorAll('.assignments input:checked')].map(i=>i.value)})):base.chores.map(ch=>({...ch,kidIds:ch.kidIds.filter(id=>currentKids().some(k=>k.id===id))}))});
+ return R.validate({version:2,format:editingChores?config.format:$('clock-format').value,kids:editingChores?config.kids:currentKids(),chores:editingChores?[...$('chore-editor').children].map(row=>({id:row.dataset.id,title:row.querySelector('.edit-title').value,icon:row.querySelector('.edit-icon').value,start:row.querySelector('.edit-start').value,end:row.querySelector('.edit-end').value,kidIds:[...row.querySelectorAll('.assignments input:checked')].map(i=>i.value)})):base.chores.map(ch=>({...ch,kidIds:ch.kidIds.filter(id=>currentKids().some(k=>k.id===id))}))});
 }
 function settingsError(error){const box=$(choresDialog.open?'chores-error':'settings-error');box.textContent=error.message;box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});}
 $('chores-open').addEventListener('click',openChores);

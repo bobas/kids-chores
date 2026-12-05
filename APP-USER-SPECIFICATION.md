@@ -29,7 +29,7 @@ Each child keeps the same name and color across all profiles. Colors distinguish
 Two preferences apply everywhere:
 
 - Display times in 24-hour or 12-hour format.
-- Enable or disable the little celebrations shown when chores are checked.
+- Choose a celebration type for each child: **Little cheers**, **Did you know…?**, or **None**.
 
 ### 2.2 Five fixed time-of-day profiles
 
@@ -75,7 +75,7 @@ The display orders chores by start time. Parents edit times to change their chro
 
 ## 3. First launch and everyday startup
 
-A fresh installation starts with two placeholder children, **Dítě 1 / Child 1** and **Dítě 2 / Child 2**, with different default colors. The Evening profile is initially selected and contains the original six example chores, all assigned to both children. All boxes start unchecked. The initial time format is 24-hour, and celebrations are enabled.
+A fresh installation starts with two placeholder children, **Dítě 1 / Child 1** and **Dítě 2 / Child 2**, with different default colors and the Little cheers celebration type. The Evening profile is initially selected and contains the original six example chores, all assigned to both children. All boxes start unchecked. The initial time format is 24-hour.
 
 | Example chore | Czech label | Start | End |
 | --- | --- | --- | --- |
@@ -245,7 +245,7 @@ An accepted check has the following effects.
 
 The checked state and updated child progress become visible promptly after a tap, before the celebration opens. Children see that their action was accepted while the app prepares the acknowledgment. The rest of the timetable stays responsive as timing details and row heights adjust.
 
-For two seconds after each accepted check or uncheck, that child's checkbox for that chore is temporarily unavailable. Further taps on the box or its surrounding touch target are ignored. They neither queue another change nor extend the waiting period. Other children's boxes and other chores can be used independently. The same protection applies when little celebrations are disabled. Redrawing the timetable or switching away from the profile and back within those two seconds preserves the remaining wait for that checkbox.
+For two seconds after each accepted check or uncheck, that child's checkbox for that chore is temporarily unavailable. Further taps on the box or its surrounding touch target are ignored. They neither queue another change nor extend the waiting period. Other children's boxes and other chores can be used independently. The same protection applies when that child has no celebration. Redrawing the timetable or switching away from the profile and back within those two seconds preserves the remaining wait for that checkbox.
 
 If a parent opens a dialog or changes profiles, or the page is hidden before a queued celebration appears, that pending overlay is canceled. The accepted completion stays saved. If the check is subsequently undone before its celebration has appeared, cancel the pending celebration too.
 
@@ -322,11 +322,11 @@ Once earned, a trophy remains replayable later that day. Remembered celebrations
 
 At the next local date, remembered choices are cleared. The next day's first checks receive fresh random choices, which may coincidentally select the same theme again.
 
-### 7.6 Disabled celebrations and preview
+### 7.6 No celebration and preview
 
-When little celebrations are disabled, checking still saves completion, updates the timetable, and gives a brief textual “child: done” acknowledgment. Ordinary, trophy, and turtle overlays are suppressed.
+When a child's celebration type is **None**, checking still saves completion, updates the timetable, and gives a brief textual “child: done” acknowledgment. Ordinary, trophy, and turtle overlays are suppressed for that child.
 
-Settings contains a manual preview. It can be used to try a random ordinary celebration, including when automatic celebrations are disabled. Preview does not check a chore or change any box's remembered celebration. The preview follows the same two-second wait before tap or Escape dismissal. Closing it returns to the Settings draft.
+Settings contains a manual preview of a random Little cheers celebration. Preview does not check a chore or change any box's remembered celebration. The preview follows the same two-second wait before tap or Escape dismissal. Closing it returns to the Settings draft.
 
 ## 8. Chores editor workflow
 
@@ -386,7 +386,6 @@ Open **Menu → Settings**. This dialog contains:
 
 - The shared children list, with name fields, color controls, remove actions, and Add child.
 - The shared 12-/24-hour preference.
-- The little-celebrations toggle.
 - Try a celebration.
 - Back up all profiles and Import all profiles.
 - Explanatory notes about local saving and the daily reset.
@@ -562,7 +561,7 @@ Use a synthetic family and equivalent chore definitions in both apps. Control th
 
 | ID | Action or situation | Expected observation |
 | --- | --- | --- |
-| START-1 | Open a fresh setup | Two placeholder children, six unchecked example Evening chores assigned to both, 0/6 per child, 24-hour clock, celebrations enabled |
+| START-1 | Open a fresh setup | Two placeholder children using Little cheers, six unchecked example Evening chores assigned to both, 0/6 per child, 24-hour clock |
 | START-2 | Open each of the other four profiles | Each is independently empty; no invented default chores or completion celebration |
 | START-3 | Restart after selecting Morning | Morning is still selected |
 | START-4 | Remove every example from Evening, save, and reload or import an empty setup | The saved empty profile appears with 0/0 and Add chores |
@@ -585,7 +584,7 @@ Use a synthetic family and equivalent chore definitions in both apps. Control th
 | VIEW-17 | Observe an unfinished chore exactly at its end, then check it at that same instant | The clock can be red at the end boundary; fresh exact-end completion still receives an on-time acknowledgment |
 | VIEW-18 | Enable reduced motion and change clock visibility | Correct compact/expanded final layout appears without a fade, slide, or row-motion transition |
 | VIEW-19 | Resize a phone/tablet or change orientation with a long title and visible timing details | Heights are recalculated for the available width, content stays centered, and all columns and time labels remain aligned |
-| VIEW-20 | Disable little celebrations, then change another available checkbox while a row is resizing | That checkbox responds independently and rows settle to the latest state with aligned clocks and content |
+| VIEW-20 | Give one child the None celebration type, then change another available checkbox while a row is resizing | That checkbox responds independently and rows settle to the latest state with aligned clocks and content |
 | MENU-1 | Open the menu | Five illustrated profile tiles appear directly, followed by Shift times, Chores, Settings |
 | MENU-2 | Select profiles by both picture and text | Both targets work, selection is highlighted, menu closes |
 | PROFILE-1 | Check a box and shift times in Morning, then open Evening | Morning state does not leak into Evening |
@@ -598,7 +597,7 @@ Use a synthetic family and equivalent chore definitions in both apps. Control th
 | CHECK-5 | Open Menu, switch profiles, or hide the page before the celebration opens | The queued overlay is canceled and the accepted completion stays saved |
 | CHECK-6 | Repeatedly tap a checked box and its surrounding touch target during the first two seconds | One completion is saved, the box stays checked, and ignored taps neither queue an undo nor extend the wait |
 | CHECK-7 | After the wait, uncheck and immediately try to check the same box again | Undo updates progress at once, with a new two-second wait before rechecking |
-| CHECK-8 | Disable little celebrations and change another child's box or a different chore during the first box's wait | Each checkbox responds independently with its own two-second wait |
+| CHECK-8 | Give one child the None celebration type and change another child's box or a different chore during the first box's wait | Each checkbox responds independently with its own two-second wait |
 | CHECK-9 | Redraw the timetable or leave and return to a profile during a checkbox's wait | The checkbox keeps its accepted state and the remaining wait |
 | REPLAY-1 | Check, dismiss, uncheck, recheck, and reload | Same ordinary daily picture, message variant, and animation arrangement |
 | REPLAY-2 | Replay an ordinary on-time achievement after its deadline | Does not newly become a turtle merely because of replay time |
@@ -616,7 +615,7 @@ Use a synthetic family and equivalent chore definitions in both apps. Control th
 | FINAL-8 | Receive a late finale, uncheck, extend the profile deadline, then check the final remaining chore by that end | Saved turtle upgrades to an earned trophy that remains replayable after reload |
 | CELEBRATE-1 | Leave a celebration open longer than its animation | Readable message stays; background boxes cannot be accidentally activated |
 | CELEBRATE-2 | After two seconds, tap the backdrop or press Escape | The celebration dismisses with completion saved, and the page or editor underneath keeps its state |
-| CELEBRATE-3 | Disable automatic celebrations, then check and preview | Check uses a small text acknowledgment; manual preview remains usable |
+| CELEBRATE-3 | Give a child the None celebration type, then check and preview | Check uses a small text acknowledgment; manual preview remains usable |
 | CELEBRATE-4 | Compare daytime and Evening moon/finale messages | Daytime is neutral; Evening may retain bedtime language |
 | CELEBRATE-5 | Tap the card, dismiss button, backdrop, and Escape during the first two seconds after opening | The message stays visible and the wait continues from the original opening time |
 | CELEBRATE-6 | Make an early dismissal attempt, then wait longer than two seconds without another action | The celebration stays open until a fresh dismissal action |
